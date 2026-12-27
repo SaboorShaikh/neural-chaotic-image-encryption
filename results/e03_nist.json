@@ -1,0 +1,610 @@
+{
+ "light": {
+  "Frequency": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 98,
+   "proportion": 0.98,
+   "members_below": 0,
+   "min_uniformity": 0.4559371952206618,
+   "members_nonuniform": 0
+  },
+  "Block frequency": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.9357164109139732,
+   "members_nonuniform": 0
+  },
+  "Cumulative sums": {
+   "sequences": 100,
+   "members": 2,
+   "threshold": 96.01503768868014,
+   "min_passed": 98,
+   "proportion": 0.985,
+   "members_below": 0,
+   "min_uniformity": 0.05536105194182698,
+   "members_nonuniform": 0
+  },
+  "Runs": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.26224875459496483,
+   "members_nonuniform": 0
+  },
+  "Longest run of ones": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.8343082601934075,
+   "members_nonuniform": 0
+  },
+  "Binary matrix rank": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.04567457441182027,
+   "members_nonuniform": 0
+  },
+  "Spectral (DFT)": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 97,
+   "proportion": 0.97,
+   "members_below": 0,
+   "min_uniformity": 0.3838265173713841,
+   "members_nonuniform": 0
+  },
+  "Non-overlapping template": {
+   "sequences": 100,
+   "members": 148,
+   "threshold": 96.01503768868014,
+   "min_passed": 96,
+   "proportion": 0.9897972972972973,
+   "members_below": 3,
+   "min_uniformity": 0.004980574638166572,
+   "members_nonuniform": 0
+  },
+  "Overlapping template": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.1223252280386625,
+   "members_nonuniform": 0
+  },
+  "Universal": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.971699157102865,
+   "members_nonuniform": 0
+  },
+  "Approximate entropy": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 97,
+   "proportion": 0.97,
+   "members_below": 0,
+   "min_uniformity": 0.7597562788720693,
+   "members_nonuniform": 0
+  },
+  "Random excursions": {
+   "sequences": 65,
+   "members": 8,
+   "threshold": 61.94344644771823,
+   "min_passed": 63,
+   "proportion": 0.9865384615384616,
+   "members_below": 0,
+   "min_uniformity": 0.19248452379469946,
+   "members_nonuniform": 0
+  },
+  "Random excursions variant": {
+   "sequences": 65,
+   "members": 18,
+   "threshold": 61.94344644771823,
+   "min_passed": 63,
+   "proportion": 0.994017094017094,
+   "members_below": 0,
+   "min_uniformity": 0.07185986094324742,
+   "members_nonuniform": 0
+  },
+  "Serial": {
+   "sequences": 100,
+   "members": 2,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.995,
+   "members_below": 0,
+   "min_uniformity": 0.5141236202310755,
+   "members_nonuniform": 0
+  },
+  "Linear complexity": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.5141236202310755,
+   "members_nonuniform": 0
+  }
+ },
+ "full": {
+  "Frequency": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.6579333062136289,
+   "members_nonuniform": 0
+  },
+  "Block frequency": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.41902116661019284,
+   "members_nonuniform": 0
+  },
+  "Cumulative sums": {
+   "sequences": 100,
+   "members": 2,
+   "threshold": 96.01503768868014,
+   "min_passed": 98,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.14532611574989807,
+   "members_nonuniform": 0
+  },
+  "Runs": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.6993125708664081,
+   "members_nonuniform": 0
+  },
+  "Longest run of ones": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.9642949726850891,
+   "members_nonuniform": 0
+  },
+  "Binary matrix rank": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.3345381516340061,
+   "members_nonuniform": 0
+  },
+  "Spectral (DFT)": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.1223252280386625,
+   "members_nonuniform": 0
+  },
+  "Non-overlapping template": {
+   "sequences": 100,
+   "members": 148,
+   "threshold": 96.01503768868014,
+   "min_passed": 95,
+   "proportion": 0.9882432432432432,
+   "members_below": 3,
+   "min_uniformity": 0.01356866865957495,
+   "members_nonuniform": 0
+  },
+  "Overlapping template": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 98,
+   "proportion": 0.98,
+   "members_below": 0,
+   "min_uniformity": 0.02199861694582166,
+   "members_nonuniform": 0
+  },
+  "Universal": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.7981390623953614,
+   "members_nonuniform": 0
+  },
+  "Approximate entropy": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.09657817385182604,
+   "members_nonuniform": 0
+  },
+  "Random excursions": {
+   "sequences": 65,
+   "members": 8,
+   "threshold": 61.94344644771823,
+   "min_passed": 63,
+   "proportion": 0.9923076923076923,
+   "members_below": 0,
+   "min_uniformity": 0.2864019502145703,
+   "members_nonuniform": 0
+  },
+  "Random excursions variant": {
+   "sequences": 65,
+   "members": 18,
+   "threshold": 61.94344644771823,
+   "min_passed": 62,
+   "proportion": 0.9905982905982906,
+   "members_below": 0,
+   "min_uniformity": 0.0005749548931748126,
+   "members_nonuniform": 0
+  },
+  "Serial": {
+   "sequences": 100,
+   "members": 2,
+   "threshold": 96.01503768868014,
+   "min_passed": 98,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.8831713784241684,
+   "members_nonuniform": 0
+  },
+  "Linear complexity": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.171866837466844,
+   "members_nonuniform": 0
+  }
+ },
+ "baseline_z": {
+  "Frequency": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.006196317389953051,
+   "members_nonuniform": 0
+  },
+  "Block frequency": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 98,
+   "proportion": 0.98,
+   "members_below": 0,
+   "min_uniformity": 0.0017566038860033775,
+   "members_nonuniform": 0
+  },
+  "Cumulative sums": {
+   "sequences": 100,
+   "members": 2,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.995,
+   "members_below": 0,
+   "min_uniformity": 0.06688158777412662,
+   "members_nonuniform": 0
+  },
+  "Runs": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.6993125708664081,
+   "members_nonuniform": 0
+  },
+  "Longest run of ones": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.26224875459496483,
+   "members_nonuniform": 0
+  },
+  "Binary matrix rank": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.5544204358728568,
+   "members_nonuniform": 0
+  },
+  "Spectral (DFT)": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.6163052249833652,
+   "members_nonuniform": 0
+  },
+  "Non-overlapping template": {
+   "sequences": 100,
+   "members": 148,
+   "threshold": 96.01503768868014,
+   "min_passed": 95,
+   "proportion": 0.9881081081081081,
+   "members_below": 4,
+   "min_uniformity": 0.008266275900149146,
+   "members_nonuniform": 0
+  },
+  "Overlapping template": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.00953490982575016,
+   "members_nonuniform": 0
+  },
+  "Universal": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.9357164109139732,
+   "members_nonuniform": 0
+  },
+  "Approximate entropy": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.04280828175766778,
+   "members_nonuniform": 0
+  },
+  "Random excursions": {
+   "sequences": 65,
+   "members": 8,
+   "threshold": 61.94344644771823,
+   "min_passed": 63,
+   "proportion": 0.9826923076923076,
+   "members_below": 0,
+   "min_uniformity": 0.05927144172495952,
+   "members_nonuniform": 0
+  },
+  "Random excursions variant": {
+   "sequences": 65,
+   "members": 18,
+   "threshold": 61.94344644771823,
+   "min_passed": 63,
+   "proportion": 0.9923076923076923,
+   "members_below": 0,
+   "min_uniformity": 0.0867958481620799,
+   "members_nonuniform": 0
+  },
+  "Serial": {
+   "sequences": 100,
+   "members": 2,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.27570893677222197,
+   "members_nonuniform": 0
+  },
+  "Linear complexity": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 100,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.18155663198089633,
+   "members_nonuniform": 0
+  }
+ },
+ "network_only": {
+  "Frequency": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 5,
+   "proportion": 0.05,
+   "members_below": 1,
+   "min_uniformity": 2.86588976388572e-175,
+   "members_nonuniform": 1
+  },
+  "Block frequency": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.0,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Cumulative sums": {
+   "sequences": 100,
+   "members": 2,
+   "threshold": 96.01503768868014,
+   "min_passed": 4,
+   "proportion": 0.04,
+   "members_below": 2,
+   "min_uniformity": 2.595317671498867e-175,
+   "members_nonuniform": 2
+  },
+  "Runs": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.0,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Longest run of ones": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.0,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Binary matrix rank": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.0,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Spectral (DFT)": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.0,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Non-overlapping template": {
+   "sequences": 100,
+   "members": 148,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.18256756756756756,
+   "members_below": 140,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 138
+  },
+  "Overlapping template": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.0,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Universal": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.0,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Approximate entropy": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.0,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Random excursions": {
+   "sequences": 5,
+   "members": 8,
+   "threshold": 4.28254213616139,
+   "min_passed": 3,
+   "proportion": 0.65,
+   "members_below": 7,
+   "min_uniformity": 0.0006480411772341022,
+   "members_nonuniform": 0
+  },
+  "Random excursions variant": {
+   "sequences": 5,
+   "members": 18,
+   "threshold": 4.28254213616139,
+   "min_passed": 5,
+   "proportion": 1.0,
+   "members_below": 0,
+   "min_uniformity": 0.048715976147641296,
+   "members_nonuniform": 0
+  },
+  "Serial": {
+   "sequences": 100,
+   "members": 2,
+   "threshold": 96.01503768868014,
+   "min_passed": 0,
+   "proportion": 0.49,
+   "members_below": 1,
+   "min_uniformity": 6.186801032394592e-188,
+   "members_nonuniform": 1
+  },
+  "Linear complexity": {
+   "sequences": 100,
+   "members": 1,
+   "threshold": 96.01503768868014,
+   "min_passed": 99,
+   "proportion": 0.99,
+   "members_below": 0,
+   "min_uniformity": 0.7981390623953614,
+   "members_nonuniform": 0
+  }
+ }
+}

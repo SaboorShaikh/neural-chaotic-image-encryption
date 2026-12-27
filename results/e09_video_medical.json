@@ -1,0 +1,84 @@
+{
+ "video": {
+  "6.2.* / light": {
+   "frames": 32,
+   "size": [
+    256,
+    256
+   ],
+   "encrypt_fps": 11.632185245445369,
+   "decrypt_fps": 14.575337578324048,
+   "lossless": true,
+   "plain_interframe_corr": 0.8449368064914439,
+   "cipher_interframe_corr": 0.0002521423643934442,
+   "cipher_entropy": 7.997064900379897,
+   "repeated_frame_npcr": 99.57275390625
+  },
+  "6.2.* / full": {
+   "frames": 32,
+   "size": [
+    256,
+    256
+   ],
+   "encrypt_fps": 1.7858507681633515,
+   "decrypt_fps": 2.7017666783752494,
+   "lossless": true,
+   "plain_interframe_corr": 0.8449368064914439,
+   "cipher_interframe_corr": 0.0017210087683712729,
+   "cipher_entropy": 7.997199412085813,
+   "repeated_frame_npcr": 99.64447021484375
+  },
+  "motion* / light": {
+   "frames": 10,
+   "size": [
+    512,
+    512
+   ],
+   "encrypt_fps": 6.346633951681354,
+   "decrypt_fps": 5.083052591001092,
+   "lossless": true,
+   "plain_interframe_corr": 0.849011797933852,
+   "cipher_interframe_corr": 9.817783480558667e-06,
+   "cipher_entropy": 7.999298169664037,
+   "repeated_frame_npcr": 99.62005615234375
+  }
+ },
+ "medical": {
+  "CT_small.dcm": {
+   "modality": "CT",
+   "shape": [
+    128,
+    128
+   ],
+   "dtype": "int16",
+   "value_range": [
+    128,
+    2191
+   ],
+   "lossless": true,
+   "plain_byte_entropy": 5.919477052869371,
+   "cipher_byte_entropy": 7.994021760368778,
+   "plain_corr_h": 0.9907955782323703,
+   "cipher_corr_h": 0.014473948599918457,
+   "npcr_16bit_fixed_keystream": 99.98779296875
+  },
+  "MR_small.dcm": {
+   "modality": "MR",
+   "shape": [
+    64,
+    64
+   ],
+   "dtype": "int16",
+   "value_range": [
+    127,
+    2145
+   ],
+   "lossless": true,
+   "plain_byte_entropy": 5.981758818926996,
+   "cipher_byte_entropy": 7.977467835826173,
+   "plain_corr_h": 0.9611805458100896,
+   "cipher_corr_h": -0.009875204107251614,
+   "npcr_16bit_fixed_keystream": 100.0
+  }
+ }
+}

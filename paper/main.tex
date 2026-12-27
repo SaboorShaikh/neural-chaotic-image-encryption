@@ -1,0 +1,336 @@
+\documentclass[journal]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,calc}
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{cite}
+\newtheorem{proposition}{Proposition}
+\newtheorem{lemma}{Lemma}
+\input{generated/numbers}
+
+\begin{document}
+\title{Bit-Exact, Authenticated Neural-Chaotic Image Encryption: Cryptanalysis and Repair of an LSTNet-Driven Two-Stage Cipher}
+
+\author{Abdul~Saboor and Arwa~Farooq
+\thanks{A.~Saboor (MCS263001) and A.~Farooq (MCS263015) are with the Department of Computer Science, Capital University of Science and Technology (CUST), Islamabad, Pakistan. This work was carried out for the course CS7783 Advanced Cryptography.}
+\thanks{Code, trained models and all result files: \url{https://github.com/SaboorShaikh/neural-chaotic-image-encryption}.}}
+
+\markboth{CS7783 Advanced Cryptography, CUST, December 2026}{Saboor and Farooq: Bit-Exact, Authenticated Neural-Chaotic Image Encryption}
+\maketitle
+
+\begin{abstract}
+Zhou \emph{et al.} (Engineering Applications of Artificial Intelligence, 2025) generate multidimensional chaotic signals with an LSTNet trained on the hyperchaotic Lorenz and Chen systems and use them in a two-stage scrambling and dynamic diffusion (TSSDD) colour image cipher. We re-implement the scheme from its description and measure it. Its keystream does not depend on the image, and every step of TSSDD is affine over GF(2); consequently \CPAQueries{} chosen images recover \CPAPixels\,\% of the pixels of any further image encrypted under the same key, in \CPASeconds{}\,s. Under one fixed key a one-bit plaintext change alters on average only \BaseFixNPCR\,\% of the cipher pixels. The floating-point keystream is not portable: running the same trained network one sample at a time instead of in batches changes \BasePortOne\,\% of the key bytes and decryption fails. A bit-level rule of the cipher is not invertible, so \BaseLossImgs{} of \BaseLossTrials{} encryptions lose bits. We then present NCI, a repaired and extended design: integer-only hyperchaotic systems, an integer LSTNet with int8 weights whose arithmetic is provably exact in float32 on any hardware, closed-loop feedback between network and chaos, synthetic-IV keys derived from an HMAC-SHA-256 tag of the image, a four-pass add-rotate-S-box cipher and an authenticated file format. Keystreams are bit-identical across \PortImpls{} implementations (five numerical back ends and C on six instruction-set architectures, one big-endian). The keystream passes all 15 NIST SP~800-22 tests and the TestU01 Rabbit and Alphabit batteries; encrypted images reach entropy \MetEntropy{} on \MetImages{} test images with NPCR \MetNPCRfixed\,\% even when the keystream is held fixed; the chosen-plaintext attack and a neural known-plaintext attack trained on \KpaTrain{} pairs fail. A 1,993-parameter model encrypts a $512\times512$ colour image in \SpeedLightFiveTwelve\,s on two CPU cores, and video and 16-bit medical images are supported.
+\end{abstract}
+
+\begin{IEEEkeywords}
+Image encryption, chaotic systems, deep learning, LSTNet, cryptanalysis, chosen-plaintext attack, fixed-point neural networks, authenticated encryption.
+\end{IEEEkeywords}
+
+\section{Introduction}
+\IEEEPARstart{C}{haos-based} image encryption remains one of the most active topics in multimedia security. Chaotic systems are deterministic yet extremely sensitive to their initial conditions, which makes them natural keystream sources~\cite{fridrich1998}. Their weaknesses are equally well documented: many published schemes have been broken by chosen- or known-plaintext attacks, finite-precision effects degrade the dynamics, and the statistical tests usually reported (histograms, entropy, NPCR) say little about security~\cite{alvarez2006,preishuber2018}.
+
+A recent line of work combines chaos with deep learning: a recurrent network is trained to predict chaotic sequences and is then run to produce new ``artificial'' chaotic signals~\cite{zhao2021,zhou2022,he2021}. The most recent member, by Zhou \emph{et al.}~\cite{zhou2025}, uses an LSTNet~\cite{lai2018} trained on the hyperchaotic Lorenz and Chen systems and a two-stage pixel/bit-level scrambling and dynamic diffusion (TSSDD) cipher. The authors validate chaos and randomness of the generated signals and report entropy, correlation, NPCR/UACI, cropping and noise results that compare well with other schemes.
+
+When we implemented the scheme for our course project we found that several properties essential to a cipher are not covered by the reported tests. This paper reports those findings and a design that removes them. Our contributions are:
+\begin{enumerate}
+\item A faithful, open re-implementation of the scheme of~\cite{zhou2025} and four measured problems: an affine structure that allows a \CPAQueries-image chosen-plaintext attack; weak diffusion under a fixed key; a floating-point keystream that changes with the batch size and precision of inference; and a non-invertible bit-scrambling rule (Section~\ref{sec:analysis}).
+\item NCI, a neural-chaotic cipher whose chaotic systems and LSTNet use only integer arithmetic. We prove that its float32 implementation is exact on any device and verify bit-identical keystreams on \PortImpls{} implementations (Section~\ref{sec:design}).
+\item Image-dependent session keys (synthetic IV), a four-pass cipher with full plaintext avalanche, authentication, a tiled mode that confines damage, batched encryption for video, and 16-bit medical images.
+\item An extensive evaluation: chaos indicators, the full NIST SP~800-22 suite (reproducing Appendix~B of the standard exactly), TestU01, \MetImages{} test images, the chosen-plaintext attack, a neural known-plaintext attack, robustness, speed, and an integer C reference that fits a Cortex-M4.
+\end{enumerate}
+All code, trained weights and result files are public, so every number in this paper can be regenerated.
+
+\section{Related Work}
+\emph{Chaos-based image ciphers.} Fridrich's permutation--diffusion architecture~\cite{fridrich1998} underlies most designs. Alvarez and Li~\cite{alvarez2006} listed basic requirements (key definition, key space, resistance to known and chosen plaintexts) that many proposals ignore; Preishuber \emph{et al.}~\cite{preishuber2018} showed that common statistical metrics do not measure security and that chaos-based ciphers are rarely faster than AES.
+
+\emph{Deep learning and chaos.} Zhao \emph{et al.}~\cite{zhao2021} trained an LSTM on chaotic signals to generate new ones, and Zhou \emph{et al.}~\cite{zhou2022} used such signals in a colour cipher. He \emph{et al.}~\cite{he2021} scrambled and diffused images with an LSTM that maps a one-dimensional chaotic sequence to a new sequence. Zhou \emph{et al.}~\cite{zhou2025} moved to LSTNet and two systems; this is the scheme studied here. DeepKeyGen~\cite{ding2022} generates keystreams with a GAN without chaos.
+
+\emph{Learning-based attacks.} Deep networks can also attack chaotic ciphers: He \emph{et al.}~\cite{he2019attack} reconstruct plain images from cipher images of a chaos-based scheme, and Wang \emph{et al.}~\cite{wang2021kpa} perform known-plaintext attacks with convolutional networks. Our learning attack (Section~\ref{sec:attacks}) follows this idea.
+
+\emph{Integer inference and authenticated encryption.} Integer-only inference with quantisation-aware training is standard for efficient deployment~\cite{jacob2018}; we use it for a different reason, namely reproducibility of a keystream. Deriving the encryption IV from a MAC of the message is the synthetic-IV (SIV) construction of Rogaway and Shrimpton~\cite{rogaway2006}.
+
+\section{The Scheme of Zhou \emph{et al.}}\label{sec:original}
+We summarise~\cite{zhou2025}; equation numbers refer to that paper.
+
+\emph{Chaotic sources.} The hyperchaotic Lorenz system ($a=10$, $b=8/3$, $c=28$, $-1.52\le r\le-0.06$)
+\begin{equation}
+\dot x=a(y-x)+w,\ \dot y=cx-y-xz,\ \dot z=xy-bz,\ \dot w=-yz+rw
+\end{equation}
+and the Chen system ($a=35$, $b=3$, $c=28$)
+\begin{equation}
+\dot x=a(y-x),\ \dot y=(c-a)x-xz+cy,\ \dot z=xy-bz
+\end{equation}
+are integrated with MATLAB's \texttt{ode45} from seven initial values, which form the key (precision $10^{-14}$, claimed key space $10^{98}\approx2^{326}$).
+
+\emph{Generator.} An LSTNet (48 convolution filters spanning six input series, window 3, 64 recurrent units, skip length 1, temporal attention, autoregressive bypass, sigmoid output; Adam, learning rate 0.001) maps the six series $x,y,z,x',y',z'$ to three new signals $a^R,a^G,a^B$.
+
+\emph{Key standardisation} (Eq.~3):
+\begin{align}
+Z(i)&=\lfloor|a_i|\cdot10^{16}\rfloor\bmod 256,\\
+Q(i)&=\lfloor(|a_i|\bmod1)\cdot10^{16}\rfloor\bmod 8MN+1,\\
+M(i)&=\lfloor|a_i|-|x_i|\cdot10^{16}\rfloor\bmod3+1.
+\end{align}
+
+\emph{TSSDD.} For each $M\times N$ channel: (i) pixels are permuted by $\mathrm{argsort}(Q)$; (ii) each bit $L(i)$ is complemented when $Q(i)<4MN$ (``Otherwise, $L(i)=1$''); (iii) forward diffusion $N(i)=N(i-1)\oplus K(i)\oplus Z_{M(i)}(i)$ and backward diffusion $W(i)=W(i+1)\oplus N(i)\oplus Z_{M(i)}(i)$, where $M(i)$ selects the keystream of one of the three channels. A new key is drawn from a quantum random number service for every encryption.
+
+\section{Analysis of the Original Scheme}\label{sec:analysis}
+Our implementation follows Section~3 of~\cite{zhou2025} line by line (repository folder \texttt{baseline/}). The paper prints GRU equations although it calls the cells LSTM; we implement the printed equations. We trained the network as specified (\BaseParams{} parameters, validation RMSE \BaseRMSE{} on normalised signals).
+
+\subsection{An affine cipher with an image-independent keystream}
+Write $K$ for the bit-scrambled, permuted channel and $Z_f,Z_b$ for the selected forward and backward keystreams. The two diffusion chains give
+\begin{align}
+W(i)\oplus W(i+1)&=N(i)\oplus Z_b(i),\\
+N(i)\oplus N(i-1)&=K(i)\oplus Z_f(i),
+\end{align}
+so that
+\begin{equation}\label{eq:affine}
+K(i)=W(i-1)\oplus W(i+1)\oplus Z_b(i-1)\oplus Z_b(i)\oplus Z_f(i).
+\end{equation}
+Bit complementation is an XOR with a key-dependent mask and the permutation does not depend on the image. Hence, for two images $P_1,P_2$ encrypted with the same keystream, all key terms cancel:
+\begin{equation}\label{eq:diff}
+\Delta W(i-1)\oplus\Delta W(i+1)=\Delta P(\pi(i)).
+\end{equation}
+
+\begin{proposition}
+If a key encrypts more than one image, $1+\lceil\log_{256}MN\rceil$ chosen images reveal an equivalent key.
+\end{proposition}
+\begin{proof}[Construction]
+Encrypt the all-zero image to obtain a reference $W_0$. Then encrypt images whose pixel $j$ holds byte $d$ of the index $j$, for $d=0,\dots,\lceil\log_{256}MN\rceil-1$. By~\eqref{eq:diff} each query returns the bytes of $\pi^{-1}$ directly. Any later cipher image $W$ is decrypted by applying~\eqref{eq:diff} to $W\oplus W_0$ and inverting $\pi$.
+\end{proof}
+For $256\times256$ images this means \CPAQueries{} queries; on our machine the attack recovers \CPAPixels\,\% of the pixels of a secret image in \CPASeconds{}\,s, and \CPABigBytes\,\% of the bytes of a $512\times512$ image with \CPABigQueries{} queries (Fig.~\ref{fig:cpa}). Section~5.9.8 of~\cite{zhou2025} assesses chosen plaintexts by encrypting an all-white and an all-black image and observing random-looking cipher images; such a test cannot detect~\eqref{eq:diff}, which concerns pairs of ciphertexts under one key. The scheme avoids this attack only if no key is ever reused, which is how the paper uses it (a fresh quantum random key per image). The key must then be transported for every image, so the cipher reduces to a one-time pad whose pad is produced by the chaotic systems and the network.
+
+\subsection{Diffusion under a fixed key}
+Equation~\eqref{eq:affine} also shows why the reported NPCR of 99.60\,\% does not measure diffusion. Decryption is local: a cipher pixel influences at most three plain pixels. When one bit of one plain pixel is changed and the same key is used, the forward chain changes all later $N(i)$ but the backward chain cancels the change before position $i$. Over 300 random one-bit changes we measured NPCR \BaseFixNPCR\,\% on average (minimum \BaseFixNPCRmin\,\%, maximum \BaseFixNPCRmax\,\%) and UACI \BaseFixUACI\,\%. The ideal values are obtained only with two different keys (NPCR \BaseFreshNPCR\,\%), which compares two independent random images.
+
+\subsection{Non-invertible bit scrambling}
+The rule ``Otherwise, $L(i)=1$'' applies when $Q(i)=4MN$. Since $Q$ takes $8MN$ values, about one of the $8MN$ bit positions per channel is forced to 1 and its original value is lost. In \BaseLossTrials{} encryptions of four $256\times256$ images, \BaseLossImgs{} did not decrypt exactly (mean \BaseLossMean{} lost bits, maximum \BaseLossMax).
+
+\subsection{Floating-point keystreams are not portable}
+$Z(i)$ keeps the digits of $a_i$ beyond the 16th decimal place, i.e.\ the last bits of a floating-point number. These bits depend on how the network is evaluated. The order of floating-point additions changes with batch size, vectorisation, the BLAS library and the hardware, and floating-point addition is not associative~\cite{goldberg1991}. Table~\ref{tab:port} shows that the same trained network and the same key give different keystreams when the batch size or precision changes, and decryption then fails completely. Two devices with different libraries or GPUs cannot be expected to agree.
+
+\subsection{Further observations}
+(i) The $Z$ bytes are not uniform: the byte histogram of $2.5\times10^7$ $Z$ values fails the $\chi^2$ test ($p=\BaseZchiP$). (ii) A key change of $10^{-14}$ does change the keystream completely, confirming the key sensitivity reported in~\cite{zhou2025}. (iii) Keystream generation takes \BaseKsTwoFiveSix\,s for a $256\times256$ image in our Python implementation (\texttt{odeint} and PyTorch); the cipher itself takes \BaseEncTwoFiveSix\,s. (iv) The comparison with AES in~\cite{zhou2025} (75\,s per image) is far from current AES implementations: AES-256-GCM encrypts a $512\times512$ colour image in \AESFiveTwelve\,ms on our machine (Table~\ref{tab:speed}).
+
+\begin{table*}[t]
+\centering
+\caption{Summary: claims of~\cite{zhou2025}, our measurements of the original scheme, and the proposed scheme}\label{tab:summary}
+\input{generated/tab_summary}
+\end{table*}
+
+\section{Proposed Scheme: NCI}\label{sec:design}
+Fig.~\ref{fig:arch} shows the design. Its goals are: (G1) identical keystreams on every platform; (G2) image-dependent keys, so that key reuse is harmless; (G3) full diffusion and invertibility; (G4) integrity; (G5) a small model for constrained devices. We keep the elements of~\cite{zhou2025}: hyperchaotic Lorenz and Chen systems, an LSTNet generator and a two-stage scrambling--diffusion cipher.
+
+\begin{figure*}[t]
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, text width=#1, inner sep=2pt}, box/.default=2.3cm,
+  arr/.style={-{Stealth[length=2mm]}, thick}]
+\node[box, fill=gray!10] (mk) at (0,0) {master key (256 bit)};
+\node[box, fill=gray!10] (nonce) at (0,-1.3) {nonce (128 bit)};
+\node[box, fill=gray!10] (img) at (0,-2.6) {image, any shape,\\8 or 16 bit};
+\node[box=3.9cm, fill=orange!15] (siv) at (3.9,-1.3) {tag $=$ HMAC$_{K_{mac}}$(nonce, header, image)\\ session $=$ HMAC$_{K_{enc}}$(nonce, tag)};
+\node[box=2.2cm, fill=teal!10] (seed) at (7.6,-1.3) {SHAKE-256 seeds\\1024 lanes};
+\node[box=3.0cm, fill=teal!10] (chaos) at (10.9,-0.45) {integer RK4: Lorenz (4-D)\\ and Chen (3-D)};
+\node[box=3.0cm, fill=teal!10] (net) at (10.9,-2.15) {integer LSTNet\\(int8 weights)};
+\node[box=2.2cm, fill=teal!10] (words) at (14.4,-1.3) {16-bit words\\(3 per lane, step)};
+\node[box=2.9cm, fill=blue!8] (s1) at (7.6,-4.0) {stage 1: permute, rotate,\\ $8\times8$ bit transpose};
+\node[box=3.6cm, fill=blue!8] (s2) at (11.6,-4.0) {stage 2: 4 passes of add, prefix\\ sum, keyed S-boxes, transpose};
+\node[box=2.5cm, fill=gray!10] (out) at (15.4,-4.0) {NCI1 file: header,\\ nonce, tag, cipher};
+\draw[arr] (mk.east) -- ++(0.55,0) |- ([yshift=2mm]siv.west);
+\draw[arr] (nonce) -- (siv);
+\draw[arr] (img.east) -- ++(0.55,0) |- ([yshift=-2mm]siv.west);
+\draw[arr] (siv) -- (seed);
+\draw[arr] (seed.east) -- ++(0.35,0) |- (chaos.west);
+\draw[arr] ([xshift=-6mm]chaos.south) -- node[left]{6 series} ([xshift=-6mm]net.north);
+\draw[arr] ([xshift=6mm]net.north) -- node[right]{feedback} ([xshift=6mm]chaos.north |- chaos.south);
+\draw[arr] (chaos.east) -| ([xshift=-3mm]words.north);
+\draw[arr] (net.east) -| ([xshift=-3mm]words.south);
+\draw[arr] ([xshift=4mm]words.south) |- node[pos=0.3, right]{keystream} (14.4,-3.1) -| (s1.north);
+\draw[arr] (14.4,-3.1) -| (s2.north);
+\draw[arr] (img.south) |- (s1.west);
+\draw[arr] (s1) -- (s2);
+\draw[arr] (s2) -- (out);
+\draw[arr] (siv.south) -- ++(0,-3.45) -| (out.south);
+\node[font=\scriptsize, anchor=north west] at (4.0,-4.75) {tag (authenticated, checked after decryption)};
+\end{tikzpicture}}
+\caption{NCI. The session key depends on the image through the tag (synthetic IV). Each of 1024 lanes runs the two chaotic systems and the integer LSTNet in closed loop; all arithmetic is integer.}\label{fig:arch}
+\end{figure*}
+
+\subsection{Integer hyperchaotic systems}
+States are signed Q24 fixed-point numbers held in 64-bit integers. Products are computed as $(a\cdot b)\gg24$ and each system takes one classical fourth-order Runge--Kutta step per time step with step size $h=2^{-7}$ (Lorenz, $r=-1$) or $2^{-8}$ (Chen), so that all divisions are shifts. After each step the components are clamped to limits that never act on the attractors but bound all intermediate values; interval arithmetic shows that no intermediate value needs more than \ChaosBits{} bits, so int64 never overflows. Right shifts round towards $-\infty$ on every platform, so the trajectory is identical everywhere. The integer systems remain chaotic: the largest Lyapunov exponents (Benettin's method~\cite{benettin1980}) are \LyapLorenz{} (Lorenz) and \LyapChen{} (Chen) per unit time, close to the floating-point values 0.36 and 1.97 that we obtained with the same parameters.
+
+\subsection{Integer LSTNet with exact float32 arithmetic}
+The network receives the six series quantised to integers in $[-511,511]$ and keeps a three-step history (the convolution window of~\cite{zhou2025}). Weights are int8 with scale $2^{-6}$, activations are integers in $[-512,512]$ with scale $2^{-9}$, and every rescaling is a floor shift. Gates use a clipped linear (hard) sigmoid. The architecture follows LSTNet~\cite{lai2018}: convolution, GRU~\cite{cho2014}, optional skip-GRU and an autoregressive linear bypass.
+
+\begin{lemma}\label{lem:exact}
+Let every partial sum of every matrix product be an integer of magnitude below $2^{24}$. Then any float32 evaluation of the products, in any order and with or without fused multiply--add, returns the exact integer result.
+\end{lemma}
+\begin{proof}
+Float32 has a 24-bit significand, so every integer of magnitude at most $2^{24}$ is representable. Products of an activation and a weight are below $2^{24}$ and therefore exact; each addition of two such integers whose exact sum is below $2^{24}$ is exact, whatever the order. Scaling by a power of two and \texttt{floor} are exact.
+\end{proof}
+With activations bounded by 512 and int8 weights, the bound of Lemma~\ref{lem:exact} is checked statically from the trained weights: the largest possible accumulator is \AccFull{} for the full model and \AccLight{} for the light model, far below $2^{24}=16{,}777{,}216$. The same code therefore runs exactly with NumPy (float32, float64 or int64), PyTorch on CPU or GPU (TF32 disabled), or plain integer C.
+
+\emph{Training.} We use quantisation-aware training with a straight-through estimator~\cite{bengio2013,jacob2018}: the forward pass is exactly the integer network and the gradient passes through the rounding. The training data are trajectories of the integer systems themselves (256 independent trajectories of 1,600 steps), so no data set is needed. The network predicts the Lorenz state $16$ steps ahead. Two sizes are provided: \emph{full} (48 filters, 64 hidden units, skip-GRU; \ParamsFull{} parameters, validation RMSE \RMSEFull) and \emph{light} (16 filters, 16 hidden units; \ParamsLight{} parameters, RMSE \RMSELight); predicting no change gives RMSE \RMSEPersist.
+
+\subsection{Keystream generator}
+A 256-bit session key is expanded with SHAKE-256~\cite{fips202} into the initial states of 1024 independent lanes. At every step each lane performs one RK4 step of both systems, runs the network, and feeds the network outputs back into the states ($x$, $y$ and $x'$ receive $y_j\gg8$). The closed loop is the main change in how the network is used: in~\cite{zhou2025} the network is a passive filter of the chaotic signals; here it is part of the dynamical system, so the generated signals are not those of any known equation. Each step emits three 16-bit words per lane,
+\begin{multline}
+w_j=\Big(\big((s_j\bmod2^{24})\,|\,1\big)\cdot\big((s'_j\bmod2^{24})\,|\,1\big)\gg16\Big)\\
++40503\,y_j\pmod{2^{16}},
+\end{multline}
+where $s_j$ and $s'_j$ are the $j$-th Lorenz ($x,y,z$) and Chen ($x',y',z'$) coordinates and $|$ is bitwise OR. The words mix the low-order bits of a Lorenz and a Chen coordinate with the network output; 64 warm-up steps are discarded. Without this extraction the raw network outputs fail every randomness test (Table~\ref{tab:testu01}). An optional \emph{hybrid} mode XORs the stream with SHAKE-256 of the same session key; the result is then at least as strong as the stronger of the two generators. The experiments below evaluate the neural-chaotic stream alone (hybrid mode off).
+
+\subsection{Session keys and file format}
+From a 256-bit master key we derive $K_{mac}$ and $K_{enc}$ with HMAC-SHA-256~\cite{rfc2104}. For an image $P$ with header $H$ (shape, data type, model and model digest) and a random 128-bit nonce,
+\begin{align}
+\text{tag}&=\mathrm{HMAC}(K_{mac},\ \text{nonce}\,\|\,|H|\,\|\,H\,\|\,P),\\
+\text{session}&=\mathrm{HMAC}(K_{enc},\ \text{nonce}\,\|\,\text{tag}).
+\end{align}
+This is the SIV construction~\cite{rogaway2006}: every image (and every nonce) gets its own keystream, a reused master key or even a reused nonce does not repeat a keystream for different images, and the receiver recomputes the tag after decryption to check integrity. The file stores header, nonce, tag and ciphertext; the header names the model and the SHA-256 digest of its weights, so a receiver with a different model is told so instead of obtaining noise.
+
+\subsection{TSSDD-AE cipher}
+The plaintext bytes (any shape, 8 or 16 bits, all channels together) are zero-padded to a multiple of eight and $9n+4096$ keystream bytes are cut into disjoint parts: permutation keys, three masks, control bytes, a final mask and four keyed S-boxes.
+\emph{Stage 1 (scrambling):} the bytes are permuted by the order of the permutation keys, rotated by key-dependent amounts, transposed as $8\times8$ bit matrices (so that each byte receives one bit from eight different pixels) and rotated again.
+\emph{Stage 2 (dynamic diffusion):} four passes on 32-bit words, each adding a mask and computing a prefix sum modulo $2^{32}$, alternately forward and backward. Between passes every byte goes through one of four keyed S-boxes chosen by the control bytes (the ``dynamic'' selection of~\cite{zhou2025}), followed by another bit transposition.
+Modular addition makes the cipher non-linear over GF(2), and the forward--backward passes make every cipher byte depend on every plain byte. All steps are bijections and decryption runs them in reverse.
+
+\subsection{Extensions}
+\emph{Tiles.} An optional tiled mode encrypts $64\times64$ tiles as independent authenticated messages, so damage to part of a file is confined to the affected tiles. \emph{Video.} Frames of equal size are encrypted together with one batched generator (one nonce per frame). \emph{Medical images.} 8- and 16-bit integer arrays of any shape are supported (e.g.\ DICOM pixel data); the header is authenticated but not encrypted. \emph{Embedded devices.} A 120-line C reference uses only integer arithmetic and computes one lane at a time, so it needs \RamLight{} bytes of RAM per lane for the light model.
+
+\section{Experimental Setup}
+All experiments ran on a cloud virtual machine with two vCPUs (Intel Xeon, 2.3\,GHz), 8\,GB of RAM and no GPU, with Python~3.13, NumPy, PyTorch~2.12 and Numba. Test images: the 14 colour images of the USC-SIPI ``Miscellaneous'' volume~\cite{sipi} (we omit 4.2.02 and 4.2.04), the 24 Kodak images~\cite{kodak} and the 200 BSDS500 test images~\cite{bsds500}; video uses the USC-SIPI sequences, and medical images the CT and MR samples distributed with pydicom. Chaos indicators: Lyapunov exponent (Benettin~\cite{benettin1980}), 0--1 test~\cite{gottwald2009}, permutation entropy~\cite{bandt2002}, sample entropy~\cite{richman2000} and correlation dimension~\cite{grassberger1983}. Randomness: our implementation of all 15 tests of NIST SP~800-22 Rev.~1a~\cite{nist80022}, which reproduces all P-values of Appendix~B of the standard (checked by the test suite), applied to 100 sequences of $10^6$ bits; and the Rabbit and Alphabit batteries of TestU01~\cite{lecuyer2007} on $2^{30}$ bits.
+
+\section{Results}
+\subsection{Chaos of the generated signals}
+Table~\ref{tab:chaos} compares the integer systems with the signals of the closed loop. All have a positive Lyapunov exponent and a 0--1 statistic close to 1, while a quasi-periodic control signal gives 0. Fig.~\ref{fig:signals} shows that the network feedback changes the attractor while keeping its two-lobed structure.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/signals}
+\caption{Phase portraits of the integer Lorenz and Chen systems, the closed loop with the full LSTNet, and a network output compared with the Lorenz $x$ coordinate.}\label{fig:signals}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Chaos indicators (mean over lanes and outputs)}\label{tab:chaos}
+\input{generated/tab_chaos}
+\end{table}
+
+\subsection{Randomness}
+Table~\ref{tab:nist} lists the NIST results. For the full and light generators every test passes both the proportion and the uniformity criteria, except a few of the 148 non-overlapping templates. For 100 sequences each template falls below the proportion threshold with probability \NistTplProb{} even for a perfect generator, so about \NistTplExpected{} of 148 templates are expected to do so; we observe \NistTplLight{} (light) and \NistTplFull{} (full). (For comparison, Table~2 of~\cite{zhou2025} reports a single P-value per test for each of its three signals, without the proportion and uniformity analysis that SP~800-22 prescribes for many sequences.) TestU01 (Table~\ref{tab:testu01}) finds no failure in the generator output, whereas the raw network outputs fail every statistic. The original $Z$ sequence passes the bit-level tests but not the byte histogram test (Section~\ref{sec:analysis}).
+
+\begin{table}[t]
+\centering
+\caption{NIST SP 800-22: minimum number of passing sequences (of 100) and smallest uniformity P-value; families report the worst member and the number of members below the threshold}\label{tab:nist}
+\input{generated/tab_nist}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{TestU01 (Rabbit and Alphabit, $2^{30}$ bits) and byte statistics}\label{tab:testu01}
+\input{generated/tab_testu01}
+\end{table}
+
+\subsection{Portability}
+Table~\ref{tab:port} reports the SHA-256 agreement of keystreams for the same key. All \PortImpls{} implementations of NCI agree, including 32-bit ARM, RISC-V and big-endian IBM~Z under emulation. The original scheme already disagrees with itself on one machine.
+
+\begin{table}[t]
+\centering
+\caption{Portability of the keystream for one key}\label{tab:port}
+\input{generated/tab_port}
+\end{table}
+
+\subsection{Statistical analysis of encrypted images}
+Table~\ref{tab:metrics} summarises \MetImages{} images (Fig.~\ref{fig:enc} shows examples, Fig.~\ref{fig:corr} adjacent-pixel scatter plots). Entropy is close to 8 and adjacent-pixel correlation close to 0. At the 1\,\% level, \ChiFail{} of \ChiChannels{} channel histograms fail the $\chi^2$ test, against \ChiExpected{} expected for uniform data. NPCR and UACI are reported twice: with the full scheme, where a one-bit change also changes the session key, and with the keystream held fixed, which measures the diffusion of the cipher alone. Both are at the ideal values (99.61\,\%, 33.46\,\%~\cite{wu2011}), in contrast with the \BaseFixNPCR\,\% of the original under a fixed key. A master key differing in one bit was rejected in every trial.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/encryption}
+\caption{Encryption with the light model: plain, cipher and decrypted images and the histograms of the plain and cipher images.}\label{fig:enc}
+\end{figure*}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/correlation}
+\caption{Adjacent pixels (red channel of 4.2.07, 3,000 random pairs) of the plain and cipher images.}\label{fig:corr}
+\end{figure}
+
+\begin{table*}[t]
+\centering
+\caption{Statistical security metrics (mean over images; minimum or maximum in parentheses)}\label{tab:metrics}
+\input{generated/tab_metrics}
+\end{table*}
+
+\subsection{Attacks}\label{sec:attacks}
+\emph{Chosen-plaintext attack.} We applied the attack of Section~\ref{sec:analysis} to NCI with its keystream deliberately held fixed (no SIV), the most favourable case for the attacker. It recovers \CPAProposed\,\% of the bytes, the rate of random guessing (Fig.~\ref{fig:cpa}).
+
+\emph{Learning attack.} An attacker observes plain/cipher pairs of $8\times8$ colour patches encrypted under one key and trains a multilayer perceptron (1536 input bits, 4096 hidden units, 1536 output bits; \KpaTrain{} training pairs from BSDS500 train and validation images, 20,000 test pairs from the test images) to predict the plain bits. The hidden layer is large enough to represent the XOR structure of~\eqref{eq:affine}. We use a fully connected network rather than a CNN because both ciphers permute pixels with a key-dependent permutation, which destroys the spatial locality that convolutions exploit. As a reference we give the best prediction that ignores the ciphertext (every bit set to its most frequent value in the training patches). Table~\ref{tab:kpa} and Fig.~\ref{fig:kpa} show that the network learns to decrypt the original scheme. For NCI with a fixed keystream it reaches the same accuracy, to three decimal places, as for the full scheme, in which every patch has its own keystream; both lie close to the majority guess, and the small difference from it is the network's own estimate of the bit statistics.
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/cpa}
+\caption{Chosen-plaintext attack. With \CPAQueries{} chosen images (one of them shown) the secret image is recovered from its ciphertext under the original scheme; the same attack on NCI with a fixed keystream returns noise.}\label{fig:cpa}
+\end{figure*}
+
+\begin{table}[t]
+\centering
+\caption{Known-plaintext learning attack on $8\times8$ colour patches (20,000 test patches)}\label{tab:kpa}
+\input{generated/tab_kpa}
+\end{table}
+
+\begin{figure*}[t]
+\centering\includegraphics[width=\textwidth]{figures/kpa}
+\caption{Reconstructions of 24 test patches by the learning attack (hard bit decisions). The majority guess is the same patch for every input.}\label{fig:kpa}
+\end{figure*}
+
+\subsection{Robustness to cropping and noise}
+The original scheme decrypts damaged cipher images with local errors but cannot tell that anything happened. NCI rejects every modified file (Table~\ref{tab:robust}). If the user nevertheless asks for a best-effort decryption, errors remain local because each inverse pass is a difference operation, and the permutation scatters them (Fig.~\ref{fig:robust}). In tiled mode, cropping removes only the affected tiles and the remaining area is authenticated and exact; scattered noise, however, damages every tile, so a noisy channel needs error correction below the cipher.
+
+\begin{table}[t]
+\centering
+\caption{Damage to the ciphertext (Peppers, $512\times512$)}\label{tab:robust}
+\input{generated/tab_robust}
+\end{table}
+
+\begin{figure}[t]
+\centering\includegraphics[width=\columnwidth]{figures/robust}
+\caption{One sixteenth of the ciphertext set to zero. Left: whole-image mode (rejected; best-effort view). Middle and right: tiled mode keeps the authentic tiles.}\label{fig:robust}
+\end{figure}
+
+\subsection{Speed and footprint}
+Table~\ref{tab:speed} lists run times. Keystream generation dominates; the cipher stages take \CipherOnlyFiveTwelve\,s for $512\times512$. The light model is about \SpeedRatio{} times faster than the full model. On two CPU cores NCI is far slower than AES-GCM, which is expected from a research design whose cost is the neural-chaotic generator; the scalar integer C reference, which computes one lane at a time without vectorisation, produces \CLightRate{} MB/s with the light model and \CFullRate{} MB/s with the full model on one core. Compiled for a Cortex-M4 with \texttt{-Os}, the generator needs \MFourText{} bytes of code, \MFourData{} bytes of constant data (weights) and \RamLight{} bytes of state per lane with the light model (\MFourDataFull{} and \RamFull{} bytes with the full model), so it fits small microcontrollers. We could not measure a GPU; the PyTorch back end runs on CUDA with exact results by Lemma~\ref{lem:exact}.
+
+\begin{table}[t]
+\centering
+\caption{Run time in seconds (two vCPUs, no GPU)}\label{tab:speed}
+\input{generated/tab_speed}
+\end{table}
+
+\subsection{Video and medical images}
+Table~\ref{tab:video} reports the extensions. Frames are encrypted at \VideoFps{} frames per second ($256\times256$, light model), inter-frame correlation drops from \VideoPlainCorr{} to about zero, and a repeated frame produces an unrelated ciphertext. The 16-bit CT and MR images decrypt exactly.
+
+\begin{table}[t]
+\centering
+\caption{Video (USC-SIPI sequences) and 16-bit medical images}\label{tab:video}
+\input{generated/tab_video}
+\end{table}
+
+\section{Discussion and Limitations}
+\emph{What the network contributes.} The secret of NCI is the 256-bit master key; the weights, like the equations, are public (Kerckhoffs' principle). The network makes the generator a new dynamical system rather than a known equation, but neither it nor the chaotic systems come with a security proof. Statistical tests and the attacks we ran can only show the absence of the weaknesses they look for~\cite{preishuber2018}. For this reason the hybrid mode, which XORs the keystream with SHAKE-256 and authenticates with HMAC-SHA-256, is the default of the software: confidentiality and integrity then rest on standard primitives even if the neural-chaotic generator turned out to be weak.
+
+\emph{Cost.} The generator is slow compared with AES or ChaCha20, so NCI is not a replacement for standard authenticated encryption in practice. Its value is as a research platform: it shows how a neural-chaotic generator can be made reproducible, tested and attacked.
+
+\emph{Limitations of this study.} The faithful re-implementation follows the printed description of~\cite{zhou2025}; the authors' code is not available, so details such as input normalisation and training length may differ, which affects absolute numbers but not the structural findings of Section~\ref{sec:analysis}. Run times were measured on two virtual CPUs without a GPU, and the RISC-V, ARM and IBM~Z results were obtained under emulation. Side-channel resistance, a formal analysis of the generator and larger learning attacks are left open.
+
+\section{Conclusion}
+The LSTNet-driven cipher of Zhou \emph{et al.} produces random-looking images, but its keystream ignores the image, its operations are affine over GF(2), its floating-point keystream is not reproducible across devices and one of its steps is not invertible. NCI keeps the idea of a network learning chaos and repairs these points: integer chaos and an integer LSTNet give bit-exact keystreams on every tested platform, a synthetic IV makes key reuse safe, a non-linear four-pass cipher gives full diffusion, and a tag detects every modification. Future work includes a GPU implementation of the generator, a formal study of the closed-loop dynamics, and error-correcting packaging for lossy channels.
+
+\section*{Code and Data Availability}
+The implementation (Python and C), the trained models, all experiment scripts, result files and this paper are available under the MIT licence at \url{https://github.com/SaboorShaikh/neural-chaotic-image-encryption}. The test images are public and are downloaded by a script.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

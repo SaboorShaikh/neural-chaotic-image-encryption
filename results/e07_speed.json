@@ -1,0 +1,139 @@
+{
+ "machine": "x86_64, 2 logical CPUs, Python 3.13.18",
+ "images": {
+  "256x256": {
+   "light": {
+    "encrypt": 0.14518975200007844,
+    "decrypt": 0.14600330900020708
+   },
+   "light+shake": {
+    "encrypt": 0.14756301099987468,
+    "decrypt": 0.1480868870003178
+   },
+   "full": {
+    "encrypt": 0.7127604809998047,
+    "decrypt": 0.7088895729998512
+   },
+   "full+shake": {
+    "encrypt": 0.7054654700000356,
+    "decrypt": 0.7075945030001094
+   },
+   "cipher stages only": {
+    "encrypt": 0.0034471459998712817,
+    "decrypt": 0.005972347999886551
+   },
+   "AES-256-GCM": {
+    "encrypt": 1.5411999811476562e-05,
+    "decrypt": 1.55860002450936e-05
+   },
+   "ChaCha20-Poly1305": {
+    "encrypt": 5.131999978402746e-05,
+    "decrypt": 5.251399988992489e-05
+   }
+  },
+  "512x512": {
+   "light": {
+    "encrypt": 0.5063184200002979,
+    "decrypt": 0.5031196740001178
+   },
+   "light+shake": {
+    "encrypt": 0.5157388109996646,
+    "decrypt": 0.5064917980002974
+   },
+   "full": {
+    "encrypt": 2.467967389000023,
+    "decrypt": 2.452885565000088
+   },
+   "full+shake": {
+    "encrypt": 2.426965341000141,
+    "decrypt": 2.4292940410000483
+   },
+   "cipher stages only": {
+    "encrypt": 0.014929034000033425,
+    "decrypt": 0.028360139999676903
+   },
+   "AES-256-GCM": {
+    "encrypt": 6.469300024036784e-05,
+    "decrypt": 6.72219998705259e-05
+   },
+   "ChaCha20-Poly1305": {
+    "encrypt": 0.00021531800030061277,
+    "decrypt": 0.00020149300007687998
+   }
+  },
+  "768x512": {
+   "light": {
+    "encrypt": 0.7382258960001309,
+    "decrypt": 0.7356665649999741
+   },
+   "light+shake": {
+    "encrypt": 0.7794036559998858,
+    "decrypt": 0.7650664689999758
+   },
+   "full": {
+    "encrypt": 3.6323609430000943,
+    "decrypt": 3.566192825000144
+   },
+   "full+shake": {
+    "encrypt": 4.194352492000235,
+    "decrypt": 4.212235212999985
+   },
+   "cipher stages only": {
+    "encrypt": 0.03063829800021267,
+    "decrypt": 0.06088987699968129
+   },
+   "AES-256-GCM": {
+    "encrypt": 0.00010481599974809797,
+    "decrypt": 0.0001032190002661082
+   },
+   "ChaCha20-Poly1305": {
+    "encrypt": 0.0003577769998628355,
+    "decrypt": 0.0003100359999734792
+   }
+  },
+  "1024x1024": {
+   "light": {
+    "encrypt": 2.0461418849999973,
+    "decrypt": 2.0497022149997974
+   },
+   "light+shake": {
+    "encrypt": 2.0777919970000767,
+    "decrypt": 2.074068129999887
+   },
+   "full": {
+    "encrypt": 10.502962548000141,
+    "decrypt": 10.996426120000251
+   },
+   "full+shake": {
+    "encrypt": 10.957369172999734,
+    "decrypt": 10.932493831000102
+   },
+   "cipher stages only": {
+    "encrypt": 0.09764329099971292,
+    "decrypt": 0.2163144670003021
+   },
+   "AES-256-GCM": {
+    "encrypt": 0.00039975799973035464,
+    "decrypt": 0.00041519099977449514
+   },
+   "ChaCha20-Poly1305": {
+    "encrypt": 0.0009448320001865795,
+    "decrypt": 0.000905642000361695
+   }
+  }
+ },
+ "c_reference": {
+  "light": {
+   "bytes_per_second": 16219398.836629158,
+   "cortex_m4_text": 1812,
+   "cortex_m4_rodata": 2258,
+   "ram_per_lane_bytes": 136
+  },
+  "full": {
+   "bytes_per_second": 253387.96763523173,
+   "cortex_m4_text": 1856,
+   "cortex_m4_rodata": 46188,
+   "ram_per_lane_bytes": 360
+  }
+ }
+}

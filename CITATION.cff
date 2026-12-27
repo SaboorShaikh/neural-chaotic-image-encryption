@@ -1,0 +1,44 @@
+cff-version: 1.2.0
+message: "If you use this code or its results, please cite it as below."
+title: "NCI: Bit-Exact, Authenticated Neural-Chaotic Image Encryption"
+version: 1.0.0
+date-released: 2026-12-27
+license: MIT
+repository-code: "https://github.com/SaboorShaikh/neural-chaotic-image-encryption"
+authors:
+  - family-names: Saboor
+    given-names: Abdul
+    affiliation: "Capital University of Science and Technology (CUST), Islamabad"
+  - family-names: Farooq
+    given-names: Arwa
+    affiliation: "Capital University of Science and Technology (CUST), Islamabad"
+keywords:
+  - image encryption
+  - chaotic systems
+  - LSTNet
+  - cryptanalysis
+  - chosen-plaintext attack
+  - fixed-point neural networks
+references:
+  - type: article
+    title: "Multidimensional chaotic signals generation using deep learning and its application in image encryption"
+    authors:
+      - family-names: Zhou
+        given-names: Shuang
+      - family-names: Tao
+        given-names: Zhiji
+      - family-names: Erkan
+        given-names: Uğur
+      - family-names: Toktas
+        given-names: Abdurrahim
+      - family-names: Iu
+        given-names: Herbert Ho-Ching
+      - family-names: Zhang
+        given-names: Yingqian
+      - family-names: Zhang
+        given-names: Hao
+    journal: "Engineering Applications of Artificial Intelligence"
+    volume: 156
+    start: 111017
+    year: 2025
+    doi: "10.1016/j.engappai.2025.111017"

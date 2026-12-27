@@ -1,0 +1,47 @@
+{
+ "single bit": {
+  "whole_detected": true,
+  "whole_psnr": 52.85807156232234,
+  "tiles_authentic": 0.984375,
+  "tiles_authentic_exact": true,
+  "tiles_psnr": 23.224332593133873,
+  "baseline_psnr": 64.61603311438347,
+  "baseline_exact_pixels": 0.9999809265136719
+ },
+ "crop 1/16": {
+  "whole_detected": true,
+  "whole_psnr": 20.15118405316546,
+  "tiles_authentic": 0.921875,
+  "tiles_authentic_exact": true,
+  "tiles_psnr": 16.590449980029373,
+  "baseline_psnr": 20.083386224274026,
+  "baseline_exact_pixels": 0.8242568969726562
+ },
+ "salt-and-pepper 0.0005": {
+  "whole_detected": true,
+  "whole_psnr": 26.105297878718638,
+  "tiles_authentic": 0.0,
+  "tiles_authentic_exact": true,
+  "tiles_psnr": 5.924231354845927,
+  "baseline_psnr": 38.00423298314619,
+  "baseline_exact_pixels": 0.9969978332519531
+ },
+ "salt-and-pepper 0.005": {
+  "whole_detected": true,
+  "whole_psnr": 16.492316392233015,
+  "tiles_authentic": 0.0,
+  "tiles_authentic_exact": true,
+  "tiles_psnr": 5.924231354845927,
+  "baseline_psnr": 27.992652182772034,
+  "baseline_exact_pixels": 0.9706535339355469
+ },
+ "salt-and-pepper 0.05": {
+  "whole_detected": true,
+  "whole_psnr": 9.122305440681789,
+  "tiles_authentic": 0.0,
+  "tiles_authentic_exact": true,
+  "tiles_psnr": 5.924231354845927,
+  "baseline_psnr": 18.271326714944443,
+  "baseline_exact_pixels": 0.7415657043457031
+ }
+}

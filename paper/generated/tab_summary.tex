@@ -1,0 +1,19 @@
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{p{3.6cm}p{3.6cm}p{4.4cm}p{4.9cm}}
+\toprule
+Property & Claim in \cite{zhou2025} & Original, measured & NCI (proposed) \\
+\midrule
+Key & 7 reals, $10^{-14}$ precision (claimed $2^{326}$) & fresh key needed for every image & 256-bit master key; per-image session key (SIV) \\
+Keystream depends on image & no & no & yes (HMAC-SHA-256 tag) \\
+Chosen-plaintext attack & resisted (all-white/black test) & 99.997\,\% of pixels from 3 images & 0.34\,\% (chance) even with fixed keystream \\
+NPCR, one bit changed, same key & 99.6048\,\% & 49.9\,\% (min 4.6\,\%) & 99.61\,\% (min 99.56\,\%) \\
+Exact decryption & yes & 19 of 20 images lose bits & always (tested) \\
+Same keystream on other devices & not discussed & no: 51.6\,\% of key bytes change with batch size 1 & yes: 12 implementations, 6 ISAs \\
+Integrity / tamper detection & no & no & every modification detected \\
+NIST SP 800-22 & 15 tests, 1 sequence per signal & $Z$ bytes fail $\chi^2$ & 15 tests, 100 sequences, pass \\
+Learning attack (bit accuracy) & not tested & 0.700 & 0.534 (majority guess 0.533) \\
+Time, $512\times512$ colour & 1.44\,s (AES: 75\,s) & 39.5\,s keystream (our Python) & 0.51\,s light, 2.47\,s full \\
+Video, 16-bit medical images & no & no & yes \\
+\bottomrule
+\end{tabular}

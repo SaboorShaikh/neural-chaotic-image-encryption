@@ -1,0 +1,20 @@
+{
+ "baseline": {
+  "queries": 3,
+  "recovered_bytes": 0.9999847412109375,
+  "psnr": 58.896189403587215,
+  "seconds": 0.13394641876220703
+ },
+ "proposed-fixed": {
+  "queries": 3,
+  "recovered_bytes": 0.00335693359375,
+  "psnr": 8.241932986733442,
+  "seconds": 0.0299222469329834
+ },
+ "proposed": {
+  "queries": 3,
+  "recovered_bytes": 0.00408935546875,
+  "psnr": 8.919584853691168,
+  "seconds": 1.1603295803070068
+ }
+}

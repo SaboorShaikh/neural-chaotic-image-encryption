@@ -1,0 +1,28 @@
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrr}
+\toprule
+NCI implementation & light & full \\
+\midrule
+NumPy float32 & yes & yes \\
+NumPy float64 & yes & yes \\
+NumPy int64 & yes & yes \\
+PyTorch float32 (2 threads) & yes & yes \\
+PyTorch float64 & yes & yes \\
+PyTorch float32 (1 thread) & yes & yes \\
+C, x86-64 GCC & yes & yes \\
+C, x86-64 Clang & yes & yes \\
+C, AArch64 (64-bit ARM) & yes & yes \\
+C, ARMv7 hard-float (32-bit) & yes & yes \\
+C, RISC-V 64 & yes & yes \\
+C, IBM Z s390x (big-endian) & yes & yes \\
+\midrule
+Original scheme & $Z$ bytes changed & pixels correct \\
+\midrule
+batch 4096 & 0.00\,\% & 100.00\,\% \\
+batch 333 & 0.03\,\% & 0.39\,\% \\
+batch 1 & 51.57\,\% & 0.00\,\% \\
+float64 & 99.61\,\% & 0.00\,\% \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize NCI: ``yes'' means the SHA-256 of the keystream for one key equals the reference. Original: the same trained network and key evaluated in different ways; the reference uses batch 65,536 and decryption uses the reference keystream.}

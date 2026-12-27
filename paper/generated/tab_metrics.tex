@@ -1,0 +1,16 @@
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llrrrrrrrr}
+\toprule
+Images & Scheme & Entropy & $\chi^2$ pass & max $|r|$ & NPCR (\%) & UACI (\%) & NPCR fixed (\%) & UACI fixed & wrong key rejected \\
+\midrule
+USC-SIPI (14) & NCI full & 7.9981 (7.9968) & 42/42 & 0.0082 & 99.607 (99.57) & 33.467 & 99.616 (99.59) & 33.479 & 14/14 \\
+USC-SIPI (14) & NCI light & 7.9981 (7.9968) & 42/42 & 0.0135 & 99.615 (99.56) & 33.484 & 99.612 (99.57) & 33.479 & 14/14 \\
+Kodak (24) & NCI full & 7.9995 (7.9994) & 71/72 & 0.0042 & 99.608 (99.59) & 33.467 & 99.609 (99.58) & 33.468 & 24/24 \\
+Kodak (24) & NCI light & 7.9995 (7.9994) & 69/72 & 0.0055 & 99.609 (99.59) & 33.457 & 99.609 (99.59) & 33.460 & 24/24 \\
+BSDS500 test (200) & NCI light & 7.9988 (7.9984) & 592/600 & 0.0092 & 99.610 (99.56) & 33.466 & 99.609 (99.56) & 33.464 & 200/200 \\
+\midrule
+USC-SIPI (14) & original & 7.9981 (7.9966) & 42/42 & 0.0095 & -- & -- & 13.149 (0.00) & 1.408 & -- \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\textwidth}{\scriptsize Per colour channel. $\chi^2$ pass: channels whose histogram passes at $p\ge0.01$ (about 1\,\% of channels are expected to fail). $|r|$: adjacent-pixel correlation (horizontal, vertical, diagonal pooled per channel). NPCR/UACI: one random bit of one pixel changed; ``fixed'': the same keystream for both images (SIV bypassed for NCI, same key for the original). Ideal: entropy 8, NPCR 99.6094\,\%, UACI 33.4635\,\%. Wrong key: master key with one bit flipped. NCI without the SHAKE-256 layer. The original scheme processes channels separately, so a change in one channel leaves the other two unchanged.}

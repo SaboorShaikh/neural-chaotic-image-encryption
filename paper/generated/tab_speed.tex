@@ -1,0 +1,17 @@
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrrr}
+\toprule
+Encrypt & 256$\times$256 & 512$\times$512 & 768$\times$512 & 1024$\times$1024 \\
+\midrule
+NCI light & 0.145 & 0.506 & 0.738 & 2.05 \\
+NCI full & 0.713 & 2.47 & 3.63 & 10.5 \\
+light + SHAKE & 0.148 & 0.516 & 0.779 & 2.08 \\
+cipher stages & $3.4\cdot10^{-3}$ & 0.0149 & 0.0306 & 0.0976 \\
+AES-256-GCM & $1.5\cdot10^{-5}$ & $6.5\cdot10^{-5}$ & $1.0\cdot10^{-4}$ & $4.0\cdot10^{-4}$ \\
+ChaCha20-P. & $5.1\cdot10^{-5}$ & $2.2\cdot10^{-4}$ & $3.6\cdot10^{-4}$ & $9.4\cdot10^{-4}$ \\
+\midrule
+Original (keystream) & 9.94 & 39.5 & -- & -- \\
+\bottomrule
+\end{tabular}
+\\[2pt]\parbox{\columnwidth}{\scriptsize Best of several runs, whole pipeline including key derivation and tag. Decryption times are similar (results/e07\_speed.json).}

@@ -1,0 +1,135 @@
+{
+ "lossless": {
+  "trials": 20,
+  "wrong_bits": [
+   2,
+   1,
+   1,
+   4,
+   2,
+   3,
+   3,
+   3,
+   1,
+   2,
+   1,
+   0,
+   1,
+   2,
+   3,
+   4,
+   3,
+   2,
+   3,
+   1
+  ],
+  "images_with_errors": 19,
+  "mean_wrong_bits": 2.1
+ },
+ "portability": {
+  "batch of 4096": {
+   "z_bytes_changed": 0.0,
+   "pixels_correct": 0.999969482421875,
+   "psnr": 92.03591559219328
+  },
+  "batch of 333": {
+   "z_bytes_changed": 0.0002702077229817708,
+   "pixels_correct": 0.00390625,
+   "psnr": 13.604821714607509
+  },
+  "one sample at a time": {
+   "z_bytes_changed": 0.5157273610432943,
+   "pixels_correct": 0.0,
+   "psnr": 7.378791640922387
+  },
+  "float64": {
+   "z_bytes_changed": 0.9961274464925131,
+   "pixels_correct": 0.0,
+   "psnr": 7.2772672926304915
+  }
+ },
+ "fixed_key_differential": {
+  "changes": 300,
+  "npcr_mean": 49.918880886501746,
+  "npcr_min": 4.593912760416666,
+  "npcr_max": 95.39082845052084,
+  "uaci_mean": 6.7190941638157,
+  "below_99": 300
+ },
+ "fresh_key_npcr": {
+  "npcr": 99.58648681640625,
+  "uaci": 33.52961720983966
+ },
+ "key_sensitivity": [
+  {
+   "component": 0,
+   "first_changed_position": 0,
+   "z_bytes_changed": 0.9959341684977213,
+   "pixels_correct": 0.0
+  },
+  {
+   "component": 1,
+   "first_changed_position": 5,
+   "z_bytes_changed": 0.9958629608154297,
+   "pixels_correct": 0.0
+  },
+  {
+   "component": 2,
+   "first_changed_position": 0,
+   "z_bytes_changed": 0.995965321858724,
+   "pixels_correct": 0.0
+  },
+  {
+   "component": 3,
+   "first_changed_position": 0,
+   "z_bytes_changed": 0.9960543314615885,
+   "pixels_correct": 0.0
+  },
+  {
+   "component": 4,
+   "first_changed_position": 0,
+   "z_bytes_changed": 0.9960861206054688,
+   "pixels_correct": 0.0
+  },
+  {
+   "component": 5,
+   "first_changed_position": 0,
+   "z_bytes_changed": 0.9960625966389974,
+   "pixels_correct": 0.0
+  },
+  {
+   "component": 6,
+   "first_changed_position": 0,
+   "z_bytes_changed": 0.9960581461588541,
+   "pixels_correct": 0.0
+  }
+ ],
+ "cpa": {
+  "queries": 3,
+  "pixels_recovered": 0.999969482421875,
+  "bytes_recovered": 0.9999898274739584,
+  "psnr": 66.80332972423764,
+  "seconds": 0.06310081481933594
+ },
+ "cpa_512": {
+  "queries": 4,
+  "bytes_recovered": 0.9999961853027344
+ },
+ "z_uniformity_p": [
+  0.43930745860911985,
+  0.15537687760402047,
+  0.548530351860294
+ ],
+ "speed": {
+  "256x256": {
+   "keystream": 9.944660425186157,
+   "encrypt": 0.026401996612548828,
+   "decrypt": 0.02305126190185547
+  },
+  "512x512": {
+   "keystream": 39.465128660202026,
+   "encrypt": 0.10021853446960449,
+   "decrypt": 0.09833955764770508
+  }
+ }
+}

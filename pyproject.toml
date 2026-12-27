@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "nci-crypt"
+version = "1.0.0"
+description = "Bit-exact, authenticated neural-chaotic image encryption (integer LSTNet + hyperchaotic Lorenz/Chen)"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Abdul Saboor"}, {name = "Arwa Farooq"}]
+requires-python = ">=3.9"
+dependencies = ["numpy>=1.24"]
+
+[project.optional-dependencies]
+full = ["scipy", "scikit-image", "matplotlib", "numba", "torch", "cryptography", "pydicom", "mpmath", "pytest"]
+
+[project.scripts]
+nci = "nci.cli:main"
+
+[tool.setuptools]
+packages = ["nci"]
+
+[tool.setuptools.package-data]
+nci = ["models/*.npz"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

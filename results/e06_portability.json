@@ -1,0 +1,42 @@
+{
+ "light": {
+  "reference": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+  "python": {
+   "NumPy float32": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "NumPy float64": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "NumPy int64": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "PyTorch float32 (2 threads)": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "PyTorch float64": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "PyTorch float32 (1 thread)": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea"
+  },
+  "c": {
+   "x86-64 GCC": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "x86-64 Clang": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "AArch64 (64-bit ARM)": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "ARMv7 hard-float (32-bit)": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "RISC-V 64": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea",
+   "IBM Z s390x (big-endian)": "d90d97403b002b1815c95c5b82ac018ab2b5b4301621885ea6bf9f06e39dc7ea"
+  },
+  "all_equal": true
+ },
+ "full": {
+  "reference": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+  "python": {
+   "NumPy float32": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "NumPy float64": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "NumPy int64": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "PyTorch float32 (2 threads)": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "PyTorch float64": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "PyTorch float32 (1 thread)": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180"
+  },
+  "c": {
+   "x86-64 GCC": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "x86-64 Clang": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "AArch64 (64-bit ARM)": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "ARMv7 hard-float (32-bit)": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "RISC-V 64": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180",
+   "IBM Z s390x (big-endian)": "d0169778d02ad5bf3c4d8e0a9c7bbfd67dbd1fad0971cc7f0e5e81ad53523180"
+  },
+  "all_equal": true
+ }
+}

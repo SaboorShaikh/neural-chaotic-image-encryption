@@ -1,0 +1,41 @@
+{
+ "baseline": {
+  "bit_accuracy": 0.7003526091575623,
+  "byte_accuracy": 0.09744296875,
+  "psnr_hard": 19.350483246466503,
+  "psnr_soft": 23.17641787801371,
+  "train_loss": 0.46767881512641907,
+  "seconds": 784.2114009857178,
+  "encrypt_seconds": 17.992491006851196
+ },
+ "setup": {
+  "patch": 8,
+  "train": 400000,
+  "test": 20000,
+  "network": "MLP 1536-4096-1536, ReLU, BCE, Adam (one-cycle, lr 1e-3), batch 256, 4 epochs"
+ },
+ "prior": {
+  "bit_accuracy": 0.532585084438324,
+  "byte_accuracy": 0.00593828125,
+  "psnr_hard": 9.770891455889792,
+  "psnr_soft": 12.167219280379326
+ },
+ "proposed-fixed": {
+  "bit_accuracy": 0.534439742565155,
+  "byte_accuracy": 0.011796875,
+  "psnr_hard": 9.756221467608166,
+  "psnr_soft": 12.28666570288141,
+  "train_loss": 0.6856355667114258,
+  "seconds": 1603.6115772724152,
+  "encrypt_seconds": 34.57945394515991
+ },
+ "proposed": {
+  "bit_accuracy": 0.534377932548523,
+  "byte_accuracy": 0.011822395833333334,
+  "psnr_hard": 9.782060722813743,
+  "psnr_soft": 12.291054652882199,
+  "train_loss": 0.6856061816215515,
+  "seconds": 1188.0630791187286,
+  "encrypt_seconds": 341.7829940319061
+ }
+}

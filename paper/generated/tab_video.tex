@@ -1,0 +1,15 @@
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Video & encrypt & inter-frame $r$ & NPCR rep. \\
+\midrule
+6.2.$\ast$ / light (32 fr., 256$^2$) & 11.6 fps & 0.845 $\to$ 0.0003 & 99.57 \\
+6.2.$\ast$ / full (32 fr., 256$^2$) & 1.8 fps & 0.845 $\to$ 0.0017 & 99.64 \\
+motion$\ast$ / light (10 fr., 512$^2$) & 6.3 fps & 0.849 $\to$ 0.0000 & 99.62 \\
+\midrule
+Medical (int16) & lossless & byte entropy & corr.\ $r$  \\
+CT 128$\times$128 & yes & 5.92 $\to$ 7.994 & 0.991 $\to$ 0.014 \\
+MR 64$\times$64 & yes & 5.98 $\to$ 7.977 & 0.961 $\to$ -0.010 \\
+\bottomrule
+\end{tabular}
