@@ -134,6 +134,7 @@ experiments/  e01–e10 and figures
 results/      the JSON results used in the paper
 paper/        LaTeX source, figures and main.pdf
 docs/         format specification
+presentation/ our course presentation of the original paper (slides, script)
 ```
 
 ## Data

@@ -13,3 +13,6 @@ paper/*.fls
 paper/*.fdb_latexmk
 paper/*.synctex.gz
 *.nci
+
+# local copies of copyrighted material (original paper PDF, course template)
+reference/
