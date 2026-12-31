@@ -47,6 +47,19 @@ repository contains:
 The light model has 1,993 parameters (int8). The full model has 44,745 parameters and follows the
 LSTNet hyper-parameters of the original paper.
 
+## Desktop app (double-click)
+
+On Windows, double-click **`Start NCI.bat`**. The first time, it installs numpy and Pillow
+(about a minute, needs internet), then opens the app. On other systems run `python nci_app.pyw`.
+
+In the app you can open an image (or the sample photo), encrypt it with the light or full model,
+save and open `.nci` files, decrypt with a key, and run the security checks (one-bit change,
+tampered file, wrong key). Keys are 32-byte `.key` files, the same format as `python -m nci keygen`.
+Python 3.9 or newer from python.org is needed; it already includes tkinter.
+
+The sample photo, `samples/astronaut.png`, is a NASA portrait of Eileen Collins (public domain),
+as shipped with scikit-image.
+
 ## Quick demo (5 minutes)
 
 ```bash
