@@ -16,3 +16,4 @@ paper/*.synctex.gz
 
 # local copies of copyrighted material (original paper PDF, course template)
 reference/
+demo_output.png

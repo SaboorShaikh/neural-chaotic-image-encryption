@@ -47,6 +47,18 @@ repository contains:
 The light model has 1,993 parameters (int8). The full model has 44,745 parameters and follows the
 LSTNet hyper-parameters of the original paper.
 
+## Quick demo (5 minutes)
+
+```bash
+pip install numpy scikit-image matplotlib
+python demo.py                  # built-in test photo
+python demo.py my_photo.png     # or your own image
+```
+
+It encrypts the image, decrypts it, checks that the result is identical, measures NPCR with the
+same key, and shows that a tampered file and a wrong key are rejected. It also saves
+`demo_output.png` (plain, cipher, decrypted side by side).
+
 ## Install
 
 ```bash
