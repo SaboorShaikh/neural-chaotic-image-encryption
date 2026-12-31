@@ -52,6 +52,12 @@ LSTNet hyper-parameters of the original paper.
 On Windows, double-click **`Start NCI.bat`**. The first time, it installs numpy and Pillow
 (about a minute, needs internet), then opens the app. On other systems run `python nci_app.pyw`.
 
+**GPU (optional, NVIDIA):** double-click **`Enable GPU.bat`** once. It installs PyTorch with CUDA
+(about 2.5 GB). After that the app finds the card and ticks "Use the GPU". On the GPU the whole
+keystream generator (integer chaos and the integer LSTNet) runs on the card with 16,384 lanes; it
+gives exactly the same bytes as the CPU version for the same lane count, and the file header records
+the lanes, so a file made on the GPU still decrypts on any computer.
+
 In the app you can open an image (or the sample photo), encrypt it with the light or full model,
 save and open `.nci` files, decrypt with a key, and run the security checks (one-bit change,
 tampered file, wrong key). Keys are 32-byte `.key` files, the same format as `python -m nci keygen`.

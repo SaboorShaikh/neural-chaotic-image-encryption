@@ -122,3 +122,14 @@ def test_c_reference(model, tmp_path):
     subprocess.run(["gcc", "-O2", "-o", str(exe), str(tmp_path / "main.c")], check=True)
     out = subprocess.run([str(exe), KEY.hex(), "8", "256"], capture_output=True, check=True).stdout
     assert out == keystream(KEY, 6 * 8 * 256, model, lanes=256).tobytes()
+
+
+def test_torch_generator_matches_numpy():
+    """The device-side generator (used for the GPU) gives the same bytes as the NumPy one."""
+    torch = pytest.importorskip("torch")
+    from nci.lstnet import TorchOps
+    ops = TorchOps("cuda" if torch.cuda.is_available() else "cpu")
+    s = bytes(range(32))
+    for model, lanes in (("light", 1024), ("full", 256)):
+        assert np.array_equal(keystream(s, 30000, model, lanes=lanes),
+                              keystream(s, 30000, model, lanes=lanes, ops=ops))

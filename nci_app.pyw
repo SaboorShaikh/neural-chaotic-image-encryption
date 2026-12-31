@@ -256,6 +256,10 @@ class App:
         style.configure("TRadiobutton", background=PAPER, foreground=INK, font=self.f["body"],
                         indicatorcolor=FIELD, focuscolor=PAPER)
         style.map("TRadiobutton", indicatorcolor=[("selected", GREEN)], background=[("active", PAPER)])
+        style.configure("TCheckbutton", background=PAPER, foreground=INK, font=self.f["body"],
+                        indicatorcolor=FIELD, focuscolor=PAPER)
+        style.map("TCheckbutton", indicatorcolor=[("selected", GREEN), ("disabled", STAGE)],
+                  background=[("active", PAPER)], foreground=[("disabled", DISABLED)])
         style.configure("Work.Horizontal.TProgressbar", troughcolor=STAGE, background=GREEN,
                         bordercolor=STAGE, lightcolor=GREEN, darkcolor=GREEN, thickness=PX(6))
         style.layout("Thin.Vertical.TScrollbar", [("Vertical.Scrollbar.trough", {"sticky": "ns", "children": [
@@ -266,12 +270,15 @@ class App:
 
         self.img = self.img_name = self.key = self.blob = self.blob_name = self.decrypted = None
         self.model = tk.StringVar(value="light")
+        self.use_gpu = tk.BooleanVar(value=False)
+        self.gpu_ops, self.gpu_name = None, None
         self.jobs, self.busy = queue.Queue(), False
 
         self.build()
         self.new_key(announce=False)
         self.refresh()
         root.after(80, self.poll)
+        threading.Thread(target=self.find_gpu, daemon=True).start()
 
     # ------------------------------------------------------------ layout
     def build(self):
@@ -322,7 +329,12 @@ class App:
 
         section("Encrypt")
         ttk.Radiobutton(side, text="Light model: 1,993 weights, fast", value="light", variable=self.model).pack(anchor="w")
-        ttk.Radiobutton(side, text="Full model: 44,745 weights", value="full", variable=self.model).pack(anchor="w", pady=(PX(2), PX(8)))
+        ttk.Radiobutton(side, text="Full model: 44,745 weights", value="full", variable=self.model).pack(anchor="w", pady=(PX(2), PX(6)))
+        self.gpu_box = ttk.Checkbutton(side, text="Use the GPU", variable=self.use_gpu, state="disabled")
+        self.gpu_box.pack(anchor="w")
+        self.gpu_note = tk.Label(side, text="Looking for a GPU…", bg=PAPER, fg=QUIET, font=f["small"], anchor="w",
+                                 justify="left", wraplength=PX(280))
+        self.gpu_note.pack(fill="x", pady=(0, PX(8)))
         self.b_encrypt = FlatButton(side, "Encrypt image", self.encrypt, kind="primary"); gap(self.b_encrypt)
         self.b_saveblob = FlatButton(side, "Save encrypted file…", self.save_blob); gap(self.b_saveblob, last=True)
 
@@ -370,6 +382,8 @@ class App:
         self.b_decrypt.enable(idle and self.blob is not None and self.key is not None)
         self.b_savedec.enable(idle and self.decrypted is not None)
         self.b_checks.enable(idle and self.img is not None and self.key is not None)
+        if self.gpu_ops is not None:
+            self.gpu_box.config(state="normal" if idle else "disabled")
         self.key_label.config(text=f"Key fingerprint  {fingerprint(self.key)}" if self.key else "No key yet")
 
     def say(self, text):
@@ -412,6 +426,45 @@ class App:
             done(result)
         self.refresh()
         self.root.after(80, self.poll)
+
+    # ------------------------------------------------------------ GPU
+    def find_gpu(self):
+        """Runs once in the background: PyTorch takes a few seconds to load."""
+        try:
+            import torch
+            if not torch.cuda.is_available():
+                msg = ("PyTorch is installed without GPU support. Run “Enable GPU.bat” to add it."
+                       if "+cpu" in torch.__version__ else "No NVIDIA GPU found. The CPU is used.")
+                self.root.after(0, lambda: self.gpu_ready(None, msg))
+                return
+            from nci.lstnet import TorchOps
+            from nci import keystream
+            ops = TorchOps("cuda")
+            keystream.keystream(b"\0" * 32, 6 * 4096, "light", lanes=4096, ops=ops)   # wakes the GPU up
+            name = torch.cuda.get_device_name(0)
+            self.root.after(0, lambda: self.gpu_ready(ops, name))
+        except ImportError:
+            self.root.after(0, lambda: self.gpu_ready(None, "GPU support is not installed. Run “Enable GPU.bat” once to add it."))
+        except Exception as e:  # noqa: BLE001
+            msg = f"The GPU could not be used ({type(e).__name__}). The CPU is used."
+            self.root.after(0, lambda: self.gpu_ready(None, msg))
+
+    def gpu_ready(self, ops, text):
+        self.gpu_ops = ops
+        if ops is None:
+            self.gpu_note.config(text=text)
+            return
+        self.gpu_name = text
+        self.gpu_box.config(state="normal", text=f"Use the GPU ({text})")
+        self.use_gpu.set(True)
+        self.gpu_note.config(text="The keystream is computed on the graphics card.")
+
+    def engine(self):
+        """(ops, lanes, label) for the next job. On the GPU, 16,384 lanes keep it busy;
+        the file header records the lane count, so any computer can decrypt."""
+        if self.use_gpu.get() and self.gpu_ops is not None:
+            return self.gpu_ops, 16384, "GPU"
+        return None, container.LANES, "CPU"
 
     # ------------------------------------------------------------ key
     def new_key(self, announce=True):
@@ -465,10 +518,11 @@ class App:
     # ------------------------------------------------------------ encrypt / decrypt
     def encrypt(self):
         img, key, model = self.img, self.key, self.model.get()
+        ops, lanes, where = self.engine()
 
         def fn():
             t = time.perf_counter()
-            blob = container.encrypt(img, key, model)
+            blob = container.encrypt(img, key, model, ops=ops, lanes=lanes)
             return blob, time.perf_counter() - t
 
         def done(res):
@@ -477,10 +531,10 @@ class App:
             self.decrypted = None
             view = container.cipher_view(self.blob)
             self.right.show(view, "Encrypted", f"{len(self.blob):,} bytes, {model} model", crisp=True)
-            self.out["time"].set(f"{secs:.2f} s", f"{model} model")
+            self.out["time"].set(f"{secs:.2f} s", f"{model} model, {where}")
             self.out["entropy"].set(f"{entropy(view):.4f}", f"plain {entropy(img):.2f}")
             self.say("Encrypted. Save the file, decrypt it, or run the checks.")
-        self.work(f"Encrypting with the {model} model…", fn, done)
+        self.work(f"Encrypting with the {model} model on the {where}…", fn, done)
 
     def save_blob(self):
         base = os.path.splitext(self.img_name or "image")[0].split("(")[0].strip().replace(" ", "_") or "image"
@@ -511,11 +565,12 @@ class App:
 
     def decrypt(self):
         blob, key, original = self.blob, self.key, self.img
+        ops, _, where = self.engine()
 
         def fn():
             t = time.perf_counter()
             try:
-                out = container.decrypt(blob, key)
+                out = container.decrypt(blob, key, ops=ops)
             except container.AuthenticationError:
                 return None, time.perf_counter() - t
             return out, time.perf_counter() - t
@@ -527,7 +582,7 @@ class App:
                 self.say("Decryption refused: this key does not match the file, or the file was changed.")
                 return
             self.decrypted = out
-            self.right.show(out, "Decrypted", f"{describe(out)}, in {secs:.2f} s")
+            self.right.show(out, "Decrypted", f"{describe(out)}, in {secs:.2f} s on the {where}")
             if original is not None and original.shape == out.shape and original.dtype == out.dtype:
                 same = bool((original == out).all())
                 self.out["same"].set("Identical" if same else "Different", "to the original" if same
@@ -535,7 +590,7 @@ class App:
             else:
                 self.out["same"].set("Tag verified", "no original open to compare", "good")
             self.say("Decrypted and checked.")
-        self.work("Decrypting…", fn, done)
+        self.work(f"Decrypting on the {where}…", fn, done)
 
     def save_decrypted(self):
         path = filedialog.asksaveasfilename(title="Save decrypted image", defaultextension=".png",
@@ -550,24 +605,26 @@ class App:
     # ------------------------------------------------------------ checks
     def run_checks(self):
         img, key, model = self.img, self.key, self.model.get()
+        ops, lanes, where = self.engine()
 
         def fn():
             t = time.perf_counter()
-            blob = container.encrypt(img, key, model)
+            blob = container.encrypt(img, key, model, ops=ops, lanes=lanes)
             secs = time.perf_counter() - t
-            out = container.decrypt(blob, key)
+            out = container.decrypt(blob, key, ops=ops)
             same = out.shape == img.shape and bool((out == img).all())
             changed = img.copy()
             changed.flat[changed.size // 2] ^= 1
-            v1, v2 = container.cipher_view(blob), container.cipher_view(container.encrypt(changed, key, model))
+            v1 = container.cipher_view(blob)
+            v2 = container.cipher_view(container.encrypt(changed, key, model, ops=ops, lanes=lanes))
             npcr = 100.0 * float((v1 != v2).mean())
             bad = bytearray(blob); bad[-1] ^= 1
             try:
-                container.decrypt(bytes(bad), key); tamper = False
+                container.decrypt(bytes(bad), key, ops=ops); tamper = False
             except container.AuthenticationError:
                 tamper = True
             try:
-                container.decrypt(blob, container.new_key()); wrong = False
+                container.decrypt(blob, container.new_key(), ops=ops); wrong = False
             except container.AuthenticationError:
                 wrong = True
             return blob, secs, same, npcr, tamper, wrong
@@ -577,7 +634,7 @@ class App:
             self.blob, self.blob_name, self.decrypted = blob, None, None
             view = container.cipher_view(blob)
             self.right.show(view, "Encrypted", f"{len(blob):,} bytes, {model} model", crisp=True)
-            self.out["time"].set(f"{secs:.2f} s", f"{model} model")
+            self.out["time"].set(f"{secs:.2f} s", f"{model} model, {where}")
             self.out["entropy"].set(f"{entropy(view):.4f}", f"plain {entropy(img):.2f}")
             self.out["same"].set("Identical" if same else "Different", "to the original",
                                  "good" if same else "bad")
